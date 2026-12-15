@@ -154,20 +154,10 @@ const reviewsOf = (post: SitePost) => {
 }
 
 function DetailMeta({ post, category, center = false }: { post: SitePost; category?: string; center?: boolean }) {
-  const rating = ratingOf(post)
-  const filled = Math.round(rating)
   return (
     <div className={`mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 ${center ? 'justify-center' : ''}`}>
-      <span className="inline-flex items-center gap-[3px]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Star key={i} className={`h-[18px] w-[18px] ${i < filled ? 'fill-[var(--tk-accent)] text-[var(--tk-accent)]' : 'fill-[var(--tk-line)] text-[var(--tk-line)]'}`} />
-        ))}
-      </span>
-      <span className="text-sm font-semibold text-[var(--tk-text)]">{rating.toFixed(1)}</span>
-      <span className="text-sm text-[var(--tk-muted)]">{reviewsOf(post)} reviews</span>
       {category ? (
         <>
-          <span className="h-1 w-1 rounded-full bg-[var(--tk-muted)] opacity-50" />
           <span className="text-sm text-[var(--tk-muted)]">{category}</span>
         </>
       ) : null}
@@ -229,9 +219,6 @@ function ListingDetail({ post, related }: { post: SitePost; related: SitePost[] 
   const priceRange = getField(post, ['priceRange', 'price'])
   const established = getField(post, ['founded', 'established', 'since', 'yearFounded'])
   const mapSrc = mapSrcFor(post)
-  const rating = ratingOf(post)
-  const reviews = reviewsOf(post)
-  const filled = Math.round(rating)
   const highlights = listingHighlights(post)
   const hours = getHours(post)
   const directionsHref = address ? `https://maps.google.com/maps?q=${encodeURIComponent(address)}` : ''
@@ -259,11 +246,6 @@ function ListingDetail({ post, related }: { post: SitePost; related: SitePost[] 
               <h1 className="editable-display mt-4 text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.03em] sm:text-[3rem] lg:text-[3.4rem]">{post.title}</h1>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--tk-muted)]">
                 <span className="inline-flex items-center gap-2">
-                  <span className="inline-flex items-center gap-[3px]">
-                    {[0, 1, 2, 3, 4].map((i) => <Star key={i} className={`h-4 w-4 ${i < filled ? 'fill-[var(--tk-accent)] text-[var(--tk-accent)]' : 'fill-[var(--tk-line)] text-[var(--tk-line)]'}`} />)}
-                  </span>
-                  <span className="font-semibold text-[var(--tk-text)]">{rating.toFixed(1)}</span>
-                  <span>({reviews} reviews)</span>
                 </span>
                 {address ? <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 text-[var(--tk-accent)]" /> {address}</span> : null}
                 {established ? <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-[var(--tk-accent)]" /> Since {established}</span> : null}
@@ -787,9 +769,6 @@ function listingHighlights(post: SitePost): ListingHighlight[] {
   else items.push({ icon: Clock, label: 'Fast reply', hint: 'Usually within a day' })
   const local = asText(content.local) || asText(content.localBusiness)
   if (local || asText(content.address) || asText(content.city)) items.push({ icon: MapPin, label: 'Locally owned', hint: 'Rooted in the community' })
-  const rating = ratingOf(post)
-  if (rating >= 4.5) items.push({ icon: Sparkles, label: 'Highly rated', hint: `${rating.toFixed(1)} of 5 from ${reviewsOf(post)} reviews` })
-  else items.push({ icon: Star, label: 'Community reviewed', hint: `${reviewsOf(post)} reviews` })
   return items.slice(0, 4)
 }
 

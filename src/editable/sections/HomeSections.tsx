@@ -36,44 +36,6 @@ function taskLabel(task: TaskKey) {
   return SITE_CONFIG.tasks.find((item) => item.key === task)?.label || task
 }
 
-// Stable hash so derived ratings/counts stay consistent between renders.
-function hashStr(value: string) {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-
-// Prefer real rating/review data when present, else a stable display value so
-// the directory's star UI always reads well. (Wire to real fields when ready.)
-export function ratingOf(post: SitePost) {
-  const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
-  const real = Number(content.rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  const h = hashStr(post.slug || post.id || post.title || 'x')
-  return Math.round((3.7 + (h % 13) / 10) * 10) / 10 // 3.7 – 4.9
-}
-
-function reviewsOf(post: SitePost) {
-  const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
-  const real = Number(content.reviewCount ?? content.reviews)
-  if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
-}
-
-function Stars({ rating, className = 'h-4 w-4' }: { rating: number; className?: string }) {
-  const rounded = Math.round(rating)
-  return (
-    <span className="inline-flex items-center gap-[3px]" aria-label={`${rating} out of 5`}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <Star
-          key={i}
-          className={`${className} ${i < rounded ? 'fill-[var(--slot4-accent)] text-[var(--slot4-accent)]' : 'fill-[var(--editable-border)] text-[var(--editable-border)]'}`}
-        />
-      ))}
-    </span>
-  )
-}
-
 const container = 'mx-auto w-full max-w-[var(--editable-container)] px-4 sm:px-6 lg:px-8'
 
 function dedupePosts(posts: SitePost[]) {
@@ -114,7 +76,7 @@ export function EditableHomeHero({ posts, timeSections }: HomeSectionProps) {
       <div className={`${container} grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28`}>
         <ScrollReveal as="div" className="min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full border border-[var(--editable-border)] bg-[var(--slot4-panel-bg)] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--slot4-muted-text)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--slot4-highlight)]" /> {hero.badge}
+ {hero.badge}
           </p>
           <h1 className="editable-display mt-6 text-balance text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.035em] text-[var(--slot4-page-text)] sm:text-[3.75rem] lg:text-[4.25rem]">
             {heroTitle}
@@ -287,7 +249,6 @@ export function EditableCategoryRail({ primaryRoute }: { primaryRoute: string })
 
 /* ------------------------------ Featured rail ---------------------------- */
 function ListingRailCard({ post, href }: { post: SitePost; href: string }) {
-  const rating = ratingOf(post)
   return (
     <Link href={href} className={`group ${dc.layout.minRailCard} w-[260px] shrink-0 snap-start sm:w-[280px] block overflow-hidden ${dc.surface.card} ${dc.motion.lift}`}>
       <div className={`${dc.media.frame} aspect-[16/11]`}>
@@ -297,9 +258,6 @@ function ListingRailCard({ post, href }: { post: SitePost; href: string }) {
       <div className="p-5">
         <h3 className="line-clamp-2 text-base font-bold leading-snug tracking-[-0.01em] text-[var(--slot4-page-text)] group-hover:text-[var(--slot4-accent)]">{post.title}</h3>
         <div className="mt-2 flex items-center gap-2">
-          <Stars rating={rating} className="h-3.5 w-3.5" />
-          <span className="text-xs font-semibold text-[var(--slot4-page-text)]">{rating.toFixed(1)}</span>
-          <span className="text-xs text-[var(--slot4-muted-text)]">({reviewsOf(post)})</span>
         </div>
         <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--slot4-muted-text)]">{getEditableExcerpt(post, 100)}</p>
       </div>
@@ -363,8 +321,6 @@ function SubmissionCard({ post, task, route }: { post: SitePost; task: TaskKey; 
         <h3 className="line-clamp-2 text-base font-bold leading-snug tracking-[-0.01em] text-[var(--slot4-page-text)] group-hover:text-[var(--slot4-accent)]">{post.title}</h3>
         {isListing ? (
           <div className="mt-2 flex items-center gap-2">
-            <Stars rating={ratingOf(post)} className="h-3.5 w-3.5" />
-            <span className="text-xs font-semibold text-[var(--slot4-page-text)]">{ratingOf(post).toFixed(1)}</span>
           </div>
         ) : null}
         <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-[var(--slot4-muted-text)]">{getEditableExcerpt(post, 110)}</p>
